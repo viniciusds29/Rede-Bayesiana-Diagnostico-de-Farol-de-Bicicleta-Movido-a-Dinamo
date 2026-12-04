@@ -1,0 +1,7 @@
+# Versão mínima 1.0.0: a classe DiscreteBayesianNetwork substitui BayesianNetwork/BayesianModel,
+# removidas no pgmpy 1.0. A versão mais recente encontrada no PyPI em 02/12/2026 é a 1.1.2.
+pgmpy>=1.0.0,<2.0
+pytest>=7.0
+# Opcional, apenas para `python gerar_projeto.py` (gera PDF/DOCX do relatório):
+# reportlab>=4.0
+# python-docx>=1.0

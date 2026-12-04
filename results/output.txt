@@ -1,0 +1,98 @@
+====================================================================
+REDE BAYESIANA - FAROL DE BICICLETA COM DINAMO (Trabalho B)
+====================================================================
+
+[a] Estrutura da rede
+    Str -> R
+    Flw -> R
+    R -> V
+    V -> Li
+    B -> Li
+    K -> Li
+    pais(Str) = {}
+    pais(Flw) = {}
+    pais(B) = {}
+    pais(K) = {}
+    pais(R) = ('Str', 'Flw')
+    pais(V) = ('R',)
+    pais(Li) = ('V', 'B', 'K')
+
+[b/c] CPTs (P(var=t | pais); P(var=f) = complemento)
+    Todas as colunas de todas as CPTs somam 1: OK
+    Str  (pais, na ordem: -)
+        ()                           dry=0.5, wet=0.3, snow_covered=0.2
+    Flw  (pais, na ordem: -)
+        ()                           t=0.2, f=0.8
+    B  (pais, na ordem: -)
+        ()                           t=0.9, f=0.1
+    K  (pais, na ordem: -)
+        ()                           t=0.85, f=0.15
+    R  (pais, na ordem: ('Str', 'Flw'))
+        ('dry', 't')                 t=0.6, f=0.4
+        ('dry', 'f')                 t=0.02, f=0.98
+        ('wet', 't')                 t=0.75, f=0.25
+        ('wet', 'f')                 t=0.1, f=0.9
+        ('snow_covered', 't')        t=0.9, f=0.1
+        ('snow_covered', 'f')        t=0.3, f=0.7
+    V  (pais, na ordem: ('R',))
+        ('t',)                       t=0.05, f=0.95
+        ('f',)                       t=0.9, f=0.1
+    Li  (pais, na ordem: ('V', 'B', 'K'))
+        ('t', 't', 't')              t=0.99, f=0.01
+        ('t', 't', 'f')              t=0.01, f=0.99
+        ('t', 'f', 't')              t=0.01, f=0.99
+        ('t', 'f', 'f')              t=0.001, f=0.999
+        ('f', 't', 't')              t=0.3, f=0.7
+        ('f', 't', 'f')              t=0.005, f=0.995
+        ('f', 'f', 't')              t=0.005, f=0.995
+        ('f', 'f', 'f')              t=0, f=1
+
+[d] Nao ha aresta (Str, Li)
+    pais(Li) = ('V', 'B', 'K')  -> Str nao e pai de Li
+    max|P(Li | Str, V)    - P(Li | V)|    = 1.110e-16   (Li indep. de Str dado V)
+    max|P(Li | Str, V, R) - P(Li | V, R)| = 2.220e-16   (idem, dado V e R)
+    max|P(Li | Str) - P(Li)|              = 0.089474   (sem condicionar ha dependencia,
+      mas ela passa inteira pelo caminho Str -> R -> V -> Li; uma aresta direta seria redundante)
+
+    Independencias afirmadas no enunciado (diferenca maxima, deve ser ~0):
+      Str indep. Flw: 1.110e-16
+      Str indep. B  : 1.110e-16
+      Str indep. K  : 1.110e-16
+      Flw indep. B  : 2.220e-16
+      Flw indep. K  : 2.220e-16
+        B indep. K  : 1.110e-16
+        R indep. B  : 1.665e-16
+        R indep. K  : 8.327e-17
+        V indep. B  : 1.110e-16
+        V indep. K  : 1.110e-16
+      P(Li | R, V) = P(Li | V): 2.220e-16
+      P(V | Str, R) = P(V | R): 1.110e-16
+      P(V | Flw, R) = P(V | R): 1.110e-16
+
+[e] P(V | Str)  -  calculo manual (marginalizando Flw e depois R)
+    Str=dry           P(R|Str): t=0.136000, f=0.864000
+                      P(V|Str): t=0.784400, f=0.215600
+                      enumeracao da conjunta: t=0.784400, f=0.215600
+                      exato: P(V=t)=1961/2500 = 0.7844
+    Str=wet           P(R|Str): t=0.230000, f=0.770000
+                      P(V|Str): t=0.704500, f=0.295500
+                      enumeracao da conjunta: t=0.704500, f=0.295500
+                      exato: P(V=t)=1409/2000 = 0.7045
+    Str=snow_covered  P(R|Str): t=0.420000, f=0.580000
+                      P(V|Str): t=0.543000, f=0.457000
+                      enumeracao da conjunta: t=0.543000, f=0.457000
+                      exato: P(V=t)=543/1000 = 0.543
+
+    >>> RESULTADO (e) calculado: P(V=t | Str=snow_covered) = 0.543,  P(V=f | Str=snow_covered) = 0.457
+        (intermediario: P(R=t | Str=snow_covered) = 0.42)
+
+[pgmpy] Comparacao com a inferencia por eliminacao de variaveis
+    pgmpy 1.1.2
+    check_model(): OK
+    P(V | {'Str': 'dry'}): pgmpy[t=0.784400, f=0.215600]  manual[t=0.784400, f=0.215600]  dif=1.1e-16
+    P(V | {'Str': 'wet'}): pgmpy[t=0.704500, f=0.295500]  manual[t=0.704500, f=0.295500]  dif=5.6e-17
+    P(V | {'Str': 'snow_covered'}): pgmpy[t=0.543000, f=0.457000]  manual[t=0.543000, f=0.457000]  dif=1.1e-16
+    P(R | {'Li': 'f'}): pgmpy[t=0.418114, f=0.581886]  manual[t=0.418114, f=0.581886]  dif=1.1e-16
+    P(V | {'Li': 't'}): pgmpy[t=0.890700, f=0.109300]  manual[t=0.890700, f=0.109300]  dif=1.1e-16
+    P(Str | {'Li': 'f', 'B': 't', 'K': 't'}): pgmpy[dry=0.380516, wet=0.307591, snow_covered=0.311893]  manual[dry=0.380516, wet=0.307591, snow_covered=0.311893]  dif=5.6e-17
+    Maior diferenca pgmpy x manual: 1.11e-16
