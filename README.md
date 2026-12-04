@@ -83,3 +83,9 @@ Validado em Python 3.13.5 com pgmpy 1.1.2 e pytest 9.2.0, executando `python -m 
 26 testes passando, nenhum pulado. A inferência manual e o pgmpy coincidem (diferença máxima 1,1e-16),
 `check_model()` retorna OK e P(V=t | Str=snow_covered) = 0,543.
 O FutureWarning sobre `StructureScore` exibido pelo pgmpy 1.1.2 vem da própria biblioteca e não afeta os resultados.
+
+## 📄 Resolução da atividade
+
+A resolução manual das questões (a) a (e), incluindo a representação da rede bayesiana, as tabelas de probabilidades condicionais e os cálculos de inferência, está disponível em:
+
+[**Acessar resolução manuscrita (PDF)**](resolucao-manuscrita.pdf)
