@@ -1,6 +1,6 @@
 # Trabalho B — Rede Bayesiana do farol de bicicleta com dínamo
 
-2º Trabalho de Inteligência Artificial (UFAM / IComp, Prof. Edjard Mota, turmas E500 & CB01). Entrega individual.
+2º Trabalho de Inteligência Artificial (UFAM / IComp)
 
 ## Objetivo
 
